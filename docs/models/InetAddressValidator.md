@@ -17,6 +17,4 @@ Oracle: Javadoc + IPv4 format (4 numbers 0–255) + IPv6 format (8 hex groups, `
 ## Number of tests
 - ECC = 4
 - BCC = 1 + 3 + 3 + 3 + 2 = 12
-- PWC ≥ 4 × 4 = 16
-
-Note: the Javadoc doesn't say what happens with `null`.
+- PWC >= 4 x 4 = 16

@@ -16,4 +16,4 @@ Oracle: Javadoc (null is invalid) + email format (RFC 5321/5322).
 ## Number of tests
 - ECC = 4
 - BCC = 1 + 3 + 3 + 3 + 1 = 11
-- PWC ≥ 4 × 4 = 16
+- PWC >= 4 x 4 = 16
