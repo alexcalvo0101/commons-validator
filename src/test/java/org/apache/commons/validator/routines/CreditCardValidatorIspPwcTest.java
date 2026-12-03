@@ -39,7 +39,9 @@ class CreditCardValidatorIspPwcTest {
         "'5555-5555-5555-44440', false, 'C1=b4 C2=b2 C3=b3 C4=b1'",
         "'6011111111111118', false, 'C1=b3 C2=b3 C3=b1 C4=b2'",
         "'3782 822463 1003', false, 'C1=b4 C2=b3 C3=b2 C4=b1'",
-        "'60111111111111113', false, 'C1=b3 C2=b3 C3=b3 C4=b1 (Discover 6011, 17 digits)'",
+        // Phase 5 oracle correction (docs/faults.md, CC-1): Discover 6011 accepts 16 and 17 digits
+        // (VALIDATOR-403), so the old 17-digit value '60111111111111113' was in C3=b1, not C3=b3.
+        "'601111111111111114', false, 'C1=b3 C2=b3 C3=b3 C4=b1 (Discover 6011, 18 digits)'",
         "'3530111333300001', false, 'C1=b3 C2=b4 C4=b2 (C3 N/A)'",
         "'3530-1113-3330-0000', false, 'C1=b4 C2=b4 C4=b1 (C3 N/A)'",
         ", false, 'C1=b1 (C2-C4 N/A)'",

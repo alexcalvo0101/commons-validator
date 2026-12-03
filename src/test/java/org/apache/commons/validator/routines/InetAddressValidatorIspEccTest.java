@@ -32,6 +32,7 @@ class InetAddressValidatorIspEccTest {
         "'2001:db8:85a3:0:0:8a2e:37g%eth0', false, 'C1=b4 C2=b2 C3=b2 C4=b2'",
         "'2001:db8:85a3:0:0:8a2e:370:7334:10000/129', false, 'C1=b4 C2=b3 C3=b3 C4=b3'",
         "'2001:0db8::8a2e:370:7334', true, 'C1=b4 C2=b4 C3=b4 C4=b1'",
+        // Expected to fail: confirmed fault INET-1 (docs/faults.md), isValid(null) throws NullPointerException.
         ", false, 'C1=b1 (C2-C4 N/A)'",
         "'', false, 'C1=b2 (C2-C4 N/A)'",
     })

@@ -29,6 +29,7 @@ class InetAddressValidatorIspBccTest {
     @CsvSource({
 
         "'192.168.1.1', true, 'base: C1=b3 C2=b1 C3=b1 C4=b1'",
+        // Expected to fail: confirmed fault INET-1 (docs/faults.md), isValid(null) throws NullPointerException.
         ", false, 'C1=b1 (C2-C4 N/A)'",
         "'localhost', false, 'C1=b2 (C2-C4 N/A)'",
         "'2001:db8:85a3:0:0:8a2e:370:7334', true, 'C1=b4'",
