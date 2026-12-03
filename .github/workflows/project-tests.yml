@@ -1,0 +1,81 @@
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#      https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# CIS*4150 term project: runs the existing tests (E) and our ISP tests (O) of the six classes under study
+# on every push to the 'project' branch, and keeps the JaCoCo report as an artifact.
+# Based on maven.yml, with one Java version (21, the same as on our machines) instead of the matrix.
+
+name: Project tests (E+O)
+
+on:
+  push:
+    branches:
+      - 'project'
+  workflow_dispatch: {}  # also allows a manual run from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 #v6.1.0
+      with:
+        path: ~/.m2/repository
+        key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+        restore-keys: |
+          ${{ runner.os }}-maven-
+    - name: Set up JDK 21
+      uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # 5.6.0
+      with:
+        distribution: 'temurin'
+        java-version: '21'
+
+    # The E+O command of Phase 5 (results/README.md).
+    # -Dmaven.test.failure.ignore=true: JaCoCo writes the report even though the tests of fault INET-1 fail.
+    # -Drat.skip=true: the license check fails on docs/ and results/ (Markdown and JaCoCo HTML), not on code.
+    - name: Run E+O tests with JaCoCo
+      run: >
+        mvn --errors --show-version --batch-mode --no-transfer-progress
+        clean test
+        -Drat.skip=true
+        "-Dtest=EmailValidatorTest,InetAddressValidatorTest,CreditCardValidatorTest,IBANValidatorTest,ISBNValidatorTest,DateValidatorTest,*Isp*Test"
+        -Dmaven.test.failure.ignore=true
+        jacoco:report
+
+    - name: Upload JaCoCo report
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      with:
+        name: jacoco-report-E-plus-O
+        path: target/site/jacoco/
+        if-no-files-found: error
+    - name: Upload surefire reports
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      with:
+        name: surefire-reports-E-plus-O
+        path: target/surefire-reports/
+        if-no-files-found: warn
+
+    # Green if the only failing tests are the ones of confirmed faults (docs/faults.md), red otherwise.
+    # Also writes the coverage of the six classes to the job summary.
+    - name: Check test results
+      run: python3 .github/scripts/check_test_results.py target/surefire-reports target/site/jacoco/jacoco.csv
